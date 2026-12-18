@@ -1,0 +1,16 @@
+{
+  "name": "argus-dashboard",
+  "version": "3.0.0",
+  "private": true,
+  "description": "ARGUS inventory and material traceability dashboard (static site + optional Vercel API with PostgreSQL)",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run.mjs && node tests/api.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

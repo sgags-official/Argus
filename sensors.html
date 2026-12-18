@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARGUS · Sensor Monitor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230e7c66'/><circle cx='16' cy='16' r='6' fill='white'/><circle cx='16' cy='16' r='3' fill='%230e7c66'/></svg>">
+  <link rel="stylesheet" href="css/diag.css">
+</head>
+<body class="sensors-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="eye" aria-hidden="true"></span>
+      <div>
+        <h1>ARGUS</h1>
+        <p>Sensor monitor · Team 64</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="./">Dashboard</a>
+      <a href="sensors.html" class="active" aria-current="page">Sensors</a>
+    </nav>
+    <div class="pills">
+      <span class="pill" id="pill-broker"><i></i><span>Broker: connecting</span></span>
+      <span class="pill" id="pill-device"><i></i><span>Device: waiting</span></span>
+      <button class="btn ghost" id="btn-settings" type="button">Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="health" id="health"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Signal timeline</h2>
+        <div class="card-actions">
+          <span class="muted small" id="tl-note">Edges are timestamped on the ESP by interrupt (µs)</span>
+          <select id="tl-window" aria-label="Time window">
+            <option value="2000">2 s</option>
+            <option value="5000">5 s</option>
+            <option value="10000" selected>10 s</option>
+            <option value="30000">30 s</option>
+          </select>
+          <button class="btn ghost small" id="tl-pause" type="button">Pause</button>
+        </div>
+      </div>
+      <canvas id="timeline" height="200" aria-label="IR-A, IR-B and Hall signal timeline"></canvas>
+    </section>
+
+    <div class="grid">
+      <section class="card ir-card" data-ir="A"></section>
+      <section class="card ir-card" data-ir="B"></section>
+      <section class="card">
+        <div class="card-head"><h2>Gate pass (A ↔ B)</h2></div>
+        <div class="station" id="gate-box"><p class="muted">Block IR-A then IR-B (or the other way) to see the direction and the gap.</p></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>RFID reader</h2><span class="badge" id="rfid-badge">–</span></div>
+        <div class="station" id="rfid-box"></div>
+        <div class="table-wrap short"><table class="table" id="tag-table"><thead><tr><th>Time</th><th>UID</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Hall sensor</h2><span class="badge" id="hall-badge">–</span></div>
+        <div class="station" id="hall-box"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>OLED (live mirror)</h2><span class="badge" id="oled-badge">–</span></div>
+        <div class="oled" id="oled"><div class="muted">waiting for the board…</div></div>
+      </section>
+
+      <section class="card span-2">
+        <div class="card-head"><h2>Edge log</h2><button class="btn ghost small" id="log-clear" type="button">Clear</button></div>
+        <div class="table-wrap">
+          <table class="table" id="edge-table">
+            <thead><tr><th>Time</th><th>Sensor</th><th>Change</th><th class="num">Held for</th><th class="num">Code lag</th><th>Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="edge-empty">No edges yet. Block a beam or move the magnet.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Board</h2></div>
+        <div class="sensors" id="board-box"></div>
+        <div class="card-foot"><button class="btn ghost small" id="btn-beep" type="button">Beep device</button></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Simulator</h2>
+          <label class="switch"><input type="checkbox" id="sim-on"><span>Pretend to be the ESP</span></label>
+        </div>
+        <p class="muted small">For checking this page without the board. Turn it off when the real ESP is online.</p>
+        <div class="sim-buttons">
+          <button class="btn ghost small" data-sim="pass" type="button">Carrier A→B</button>
+          <button class="btn ghost small" data-sim="passBA" type="button">Carrier B→A</button>
+          <button class="btn ghost small" data-sim="chatter" type="button">IR chatter</button>
+          <button class="btn ghost small" data-sim="tag" type="button">Scan tag</button>
+          <button class="btn ghost small" data-sim="magnet" type="button">Spin magnet</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="sim-busy"><span>Simulate busy code (120 ms lag)</span></label>
+      </section>
+
+      <section class="card span-2">
+        <div class="card-head"><h2>Raw MQTT</h2></div>
+        <pre class="raw" id="raw-log"></pre>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="dlg-settings">
+    <form method="dialog" id="set-form" class="form">
+      <h3>Connection settings</h3>
+      <label>Broker WebSocket URL<input name="broker" required class="mono"></label>
+      <div class="two">
+        <label>Username<input name="username" autocomplete="off"></label>
+        <label>Password<input name="password" type="password" autocomplete="off"></label>
+      </div>
+      <label>Topic prefix (must equal TOPIC_PREFIX in the ESP sketch)<input name="prefix" required class="mono"></label>
+      <p class="muted small">Shared with the Inventory page in this browser.</p>
+      <div class="form-actions"><span class="spacer"></span>
+        <button class="btn ghost" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="btn" value="save" type="submit">Save &amp; reconnect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/vendor/mqtt.min.js"></script>
+  <script src="js/sensors.js"></script>
+</body>
+</html>

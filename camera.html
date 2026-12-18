@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ARGUS · Camera counter</title>
+  <meta name="theme-color" content="#0d9488">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='11' fill='%230d9488'/><circle cx='20' cy='20' r='10' fill='none' stroke='white' stroke-width='3'/><circle cx='20' cy='20' r='4' fill='white'/></svg>">
+  <script>
+    (function () {
+      var t = localStorage.getItem('argus.theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/camera.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html" title="Back to the dashboard">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><circle cx="20" cy="20" r="10" fill="none" stroke="var(--accent-ink)" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="var(--accent-ink)"/></svg>
+      <span><b>ARGUS</b><span>Camera counter</span></span>
+    </a>
+    <div class="grow"></div>
+    <div class="tabs" role="tablist">
+      <button id="tab-cam" type="button">Phone camera</button>
+      <button id="tab-live" type="button">Live view</button>
+    </div>
+    <span class="pill hide-sm" id="pill-mqtt"><span class="dot"></span><span>Connecting</span></span>
+  </header>
+
+  <!-- ============ PHONE CAMERA ============ -->
+  <section class="wrap" id="view-cam" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="msg" id="stage-msg">Tap <b>&nbsp;Start camera&nbsp;</b> and point the phone at the items.</div>
+          <div class="badge" id="fps" hidden></div>
+          <div class="big" id="big-total" hidden>0</div>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="btn-start" type="button">Start camera</button>
+          <button class="btn" id="btn-flip" type="button" title="Switch front or back camera">Flip</button>
+          <button class="btn" id="btn-freeze" type="button" disabled>Freeze</button>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="btn-send" type="button" disabled>Send count to dashboard</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="auto-send"> Live send (updates the dashboard every 3 s)</label>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Counting mode</h2>
+          <div class="seg" id="mode">
+            <button type="button" data-m="ai">AI objects</button>
+            <button type="button" data-m="parts">Parts on a sheet</button>
+          </div>
+          <p class="muted" id="mode-help"></p>
+
+          <div id="opts-ai">
+            <label class="f"><span>Minimum confidence <b id="conf-v"></b></span><input type="range" id="conf" min="20" max="90" step="5"></label>
+            <label class="f"><span>Count only</span>
+              <select id="only"><option value="">Every object it knows</option></select>
+            </label>
+          </div>
+
+          <div id="opts-parts" hidden>
+            <label class="f"><span>Item being counted</span>
+              <select id="sku"></select>
+            </label>
+            <label class="f" id="custom-wrap" hidden><span>Item name</span><input type="text" id="custom" maxlength="40" placeholder="e.g. M3 washers"></label>
+            <label class="f"><span>Parts are</span>
+              <select id="polarity">
+                <option value="auto">Auto (fewer pixels = parts)</option>
+                <option value="dark">Darker than the sheet</option>
+                <option value="light">Lighter than the sheet</option>
+              </select>
+            </label>
+            <label class="f"><span>Ignore specks smaller than <b id="minsz-v"></b></span><input type="range" id="minsz" min="1" max="40" step="1"></label>
+            <label class="chk"><input type="checkbox" id="split"> Split touching parts by size</label>
+            <label class="chk"><input type="checkbox" id="edge"> Ignore shapes touching the frame edge</label>
+          </div>
+
+          <label class="f"><span>Phone name</span><input type="text" id="devname" maxlength="24"></label>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Count now <small id="stable-note">steady over the last frames</small></h2>
+          <div id="counts"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIVE VIEW (laptop / dashboard screen) ============ -->
+  <section class="wrap" id="view-live" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Latest capture <small id="live-age"></small></h2>
+        <div class="stage">
+          <img id="live-img" alt="Latest photo from the phone">
+          <div class="msg" id="live-msg">Waiting for a phone. Open this page on a phone, pick <b>&nbsp;Phone camera&nbsp;</b> and tap Send.</div>
+          <div class="big" id="live-total" hidden>0</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="kpis">
+            <div class="kpi"><div class="v" id="k-total">–</div><div class="l">Items in view</div></div>
+            <div class="kpi"><div class="v" id="k-kinds">–</div><div class="l">Kinds</div></div>
+            <div class="kpi"><div class="v" id="k-sends">0</div><div class="l">Counts received</div></div>
+          </div>
+          <h2>Count by item <small id="live-src"></small></h2>
+          <div id="live-counts"><div class="empty">No count yet.</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>History <small>this browser</small></h2>
+          <div class="hist" id="hist"><div class="empty">Counts will appear here.</div></div>
+          <div class="row"><button class="btn" id="btn-csv" type="button">Export CSV</button><button class="btn" id="btn-clear" type="button">Clear</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">ARGUS camera counter · counts are estimates from the phone camera · <a href="index.html">Back to the dashboard</a></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/vendor/mqtt.min.js"></script>
+  <script src="js/camera.js"></script>
+</body>
+</html>
