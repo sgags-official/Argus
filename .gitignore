@@ -1,0 +1,18 @@
+# Ignore everything in the home folder
+/*
+/.*
+
+# Keep git's own files
+!/.gitignore
+
+# Keep only the project folder
+!/Argus/
+
+# Junk inside the project
+Argus/**/node_modules/
+Argus/**/.vercel/
+Argus/**/build/
+Argus/**/.DS_Store
+Argus/**/Thumbs.db
+Argus/**/*.lock
+.env
