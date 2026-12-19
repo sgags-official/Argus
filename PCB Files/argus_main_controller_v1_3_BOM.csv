@@ -1,0 +1,14 @@
+Ref,Qty,Value,Footprint,Event shop item / note
+J10,1,1x16 female socket,PinSocket_1x16_P2.54mm_Vertical,2x40 Female Pin Header (cut)
+J11,1,1x12 female socket,PinSocket_1x12_P2.54mm_Vertical,2x40 Female Pin Header (cut)
+J1,1,1x8 male header (RFID),PinHeader_1x08,2x40 Male Pin Header
+J2 J5 J8,3,1x4 male header (OLED / HC-SR04 / I2C),PinHeader_1x04,2x40 Male Pin Header
+J3 J4 J6 J9,4,1x3 male header (IR-A / IR-B / Hall / Buzzer module),PinHeader_1x03,2x40 Male Pin Header
+J7,1,1x2 male header (button),PinHeader_1x02,2x40 Male Pin Header
+R1 R3 R4 R7 R8 R9,6,10k,Axial 7.62 mm pitch (lie flat),THT resistor 10k
+R2 R10,2,2.2k,Axial 7.62 mm pitch (lie flat),THT resistor 2.2k
+C1,1,220uF 50V electrolytic,Radial D10 P5.0 (+ marked),Electrolytic 220uF/50V
+D2,1,5 mm LED (power),LED_D5.0mm (flat side = cathode = square pad side GND),5 mm LED
+TP1-TP7,7,Test points,THT pad 2.0/1.0 mm,optional wire loops
+H1-H4,4,M3 holes,3.2 mm NPTH,M3 screws (H1 under Glyph: fit before Glyph)
+Off-board,1,Active buzzer module (S / VCC / GND),J9,powered from 3V3; S = GPIO1

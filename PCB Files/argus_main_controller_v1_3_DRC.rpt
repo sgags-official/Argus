@@ -1,0 +1,43 @@
+** Drc report for argus_main_controller_v1_3.kicad_pcb **
+** Created on 2026-12-17T07:10:46+0000 **
+
+** Found 11 DRC violations **
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(115.0000 mm, 133.0000 mm): Footprint TP3
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(124.0000 mm, 133.0000 mm): Footprint TP5
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(133.0000 mm, 133.0000 mm): Footprint TP7
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(110.5000 mm, 133.0000 mm): Footprint TP2
+[lib_footprint_mismatch]: Footprint 'LED_D5.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(146.7300 mm, 141.0000 mm): Footprint D2
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(158.0000 mm, 131.1700 mm): Footprint J5
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(158.0000 mm, 122.2800 mm): Footprint J6
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(106.0000 mm, 133.0000 mm): Footprint TP1
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(119.5000 mm, 133.0000 mm): Footprint TP4
+[lib_footprint_mismatch]: Footprint 'CP_Radial_D10.0mm_P5.00mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(105.5000 mm, 141.0000 mm): Footprint C1
+[lib_footprint_mismatch]: Footprint 'TestPoint_THTPad_D2.0mm_Drill1.0mm' does not match copy in library 'ARGUS'.
+    Local override; warning
+    @(128.5000 mm, 133.0000 mm): Footprint TP6
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

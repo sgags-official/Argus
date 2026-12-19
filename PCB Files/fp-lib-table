@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ARGUS")(type "KiCad")(uri "${KIPRJMOD}/lib/ARGUS.pretty")(options "")(descr "ARGUS v1.3 project footprints"))
+)
