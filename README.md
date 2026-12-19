@@ -45,21 +45,20 @@ Admin → Demo mode. Starts the simulated board and a run, then adds QC rejects,
 demand spikes that trigger low-stock alerts, and purchase orders that are received 40 s later.
 Every page fills with realistic data. Press again to stop. Pill shows "Demo mode · simulated board".
 
-## Optional backend (PostgreSQL)
+## Main database (PostgreSQL)
 
-The site works fully without it. To keep history in a database:
-
-1. Create a free Neon Postgres database, run `db/schema.sql` in its SQL editor.
-2. In Vercel → Project → Settings → Environment Variables add `DATABASE_URL` (Neon connection string).
-   Optional `ARGUS_TOKEN` (then the site must send header `x-argus-token`).
-3. Redeploy. `GET /api/health` should return `{"db":true}`; the hub then posts to `/api/ingest` every 10 s
-   and Reports shows the cloud KPI. `GET /api/history?type=IN&limit=100` reads it back.
+Step-by-step Supabase guide: **DATABASE-SETUP.md**. Database file: **db/schema.sql**.
+Endpoints (Vercel functions, `pg` driver; Supabase transaction pooler, or any PostgreSQL): `GET /api/health`, `GET /api/state?prefix=`,
+`POST /api/ingest` (events, items, lots, purchase orders, full snapshot), `GET /api/history`.
+The site still works without a database.
 
 ## Tests
 
 ```
 npm install
-npm test        # engine tests (vm sandbox) + API smoke tests
+npm test        # engine tests (vm sandbox) + API tests without a database
+TEST_DATABASE_URL=postgres://user:pw@localhost:5432/argus node tests/api.mjs   # real save/restore round trip
+DATABASE_URL=postgres://... npm run dev    # local server with the API on http://localhost:8090
 ```
 
 ## Firmware
@@ -67,3 +66,9 @@ npm test        # engine tests (vm sandbox) + API smoke tests
 `argus-firmware/argus_v1_4_live/argus_v1_4_live.ino` (v1.4.1): 1 ms IR integrator, 32-event RAM buffer
 flushed on reconnect, fault list in telemetry (`ir_a_stuck`, `us_noecho`, `rfid_missing`, `dht_fail`…),
 `cmd cfg {ir_ms, pass_ms, us_off, us_tc}` for calibration from the Devices page.
+
+## Themes (v4)
+
+Three themes, picked from the leaf/sun/moon button in the top bar: **Natural** (default: warm stone,
+forest green, clay and ochre, flat fills, Fira Sans/Fira Code served from `fonts/`), **Light** and **Dark**.
+The choice is saved per browser. Fira fonts: SIL Open Font License 1.1 (Mozilla / Carrois).

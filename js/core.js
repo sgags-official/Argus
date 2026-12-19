@@ -352,21 +352,25 @@ function onMessage(t, text) {
   }
 }
 
-function onRemoteState(d) {
-  if (!d || d.v !== 2 || !d.items) return;
+function onRemoteState(d, fromDb) {
+  if (!d || d.v !== 2 || !d.items) return false;
   hadRemoteState = true;
-  if (d.by === A.clientId && d.rev <= A.S.rev) return;
+  if (d.by === A.clientId && d.rev <= A.S.rev) return false;
   if (A.num(d.rev) <= A.num(A.S.rev)) {
     // Ours is newer (we were offline as hub?): the hub republishes.
     if (hub.isHub && A.num(d.rev) < A.num(A.S.rev)) publishState(true);
-    return;
+    return false;
   }
   A.S = d;
   const upgraded = A.migrate(A.S);
   saveLocal();
   if (upgraded && hub.isHub) commit();
+  else if (fromDb && hub.isHub) publishState(true); // share the restored data with every screen
   emit('state');
+  return true;
 }
+// Used by the database restore (engine.js): applies a snapshot only if it is newer.
+A.applyRemoteState = (d) => onRemoteState(d, true);
 
 function saveLocal() { try { localStorage.setItem(stateKey(), JSON.stringify(A.S)); } catch { /* quota */ } }
 
@@ -423,6 +427,9 @@ const hub = {
       return;
     }
     const stale = !this.holder || now - this.holder.ts > HUB_STALE;
+    // wait for the database restore (if any) before taking charge, so a fresh
+    // screen never overwrites saved data with the starter inventory
+    if (A.hubGate && !A.hubGate()) return;
     if (stale && now - this.connectedAt > 2500 && !this.claimTimer) {
       this.claimTimer = setTimeout(() => {
         this.claimTimer = null;

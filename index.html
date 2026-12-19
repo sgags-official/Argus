@@ -5,16 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ARGUS · Intelligent Inventory &amp; Traceability</title>
   <meta name="description" content="ARGUS: hardware-driven inventory and material traceability for factories. Team 64 electron-4s, PCB Cupid Hardware Hackathon 4.0.">
-  <meta name="theme-color" content="#0d9488">
+  <meta name="theme-color" content="#3b6a4e">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='11' fill='%230d9488'/><circle cx='20' cy='20' r='10' fill='none' stroke='white' stroke-width='3'/><circle cx='20' cy='20' r='4' fill='white'/></svg>">
   <script>
-    // apply the theme before first paint (no flash)
+    // apply the theme before first paint (no flash). Natural is the default;
+    // a choice saved before v4 (light/dark) is reset once so everyone sees Natural first.
     (function () {
-      var t = localStorage.getItem('argus.theme');
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var t = null;
+      try {
+        if (localStorage.getItem('argus.themeV') !== '4') { localStorage.setItem('argus.themeV', '4'); localStorage.setItem('argus.theme', 'natural'); }
+        t = localStorage.getItem('argus.theme');
+      } catch (e) {}
+      if (t !== 'light' && t !== 'dark' && t !== 'natural') t = 'natural';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
+  <link rel="preload" href="fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/argus.css">
 </head>
 <body>
@@ -44,7 +50,7 @@
             <button class="icon-btn" id="bell" type="button" aria-label="Alerts"></button>
             <div class="panel" id="bell-panel" hidden></div>
           </div>
-          <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch light or dark mode"></button>
+          <button class="icon-btn" id="theme-btn" type="button" aria-label="Change theme"></button>
           <a class="icon-btn" id="admin-btn" href="#/admin" aria-label="Admin"></a>
         </div>
       </header>

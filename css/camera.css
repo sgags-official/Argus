@@ -186,3 +186,46 @@ table.counts tr.total td { border-bottom: 0; font-weight: 700; }
   .top .brand > span > span { display: none; }
   .tabs button { padding: 7px 10px; white-space: nowrap; }
 }
+
+/* v4: "Natural" theme tokens (same as argus.css) so this page follows the dashboard default. */
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-500.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-600.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-700.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/fira-code-500.woff2) format("woff2"); }
+
+:root[data-theme="natural"] {
+  --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --bg: #f3f0e8;
+  --bg-2: #ebe6dc;
+  --surface: #fcfbf7;
+  --surface-2: #f6f3ec;
+  --side-bg: #efebe2;
+  --line: #e4ddd0;
+  --line-2: #d4cbba;
+  --ink: #24271f;
+  --ink-2: #4f5448;
+  --ink-3: #6e7266;
+  --accent: #3b6a4e;
+  --accent-2: #2e5540;
+  --accent-soft: #e0e9df;
+  --accent-ink: #ffffff;
+  --ok: #3f7537;      --ok-soft: #e3ecda;
+  --warn: #8a5a0e;    --warn-soft: #f4e8cf;
+  --bad: #a54d29;     --bad-soft: #f5e1d6;
+  --crit: #a3302a;    --crit-soft: #f4dcd7;
+  --info: #3a6282;    --info-soft: #dfe8ef;
+  --shadow: 0 1px 2px rgb(60 48 28 / .06);
+  --hero-ink: #24271f;
+  --art-1: #3b6a4e;
+  --art-2: #3a6282;
+  --art-3: #b7842f;
+  --art-line: #a39a88;
+  --art-fill: #fcfbf7;
+  --art-soft: #ddd5c5;
+  color-scheme: light;
+}

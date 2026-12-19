@@ -372,46 +372,88 @@
   /* ------------------------------------------------------------------ */
   /* cloud sync (optional Vercel API + PostgreSQL)                        */
   /* ------------------------------------------------------------------ */
-  A.cloud = { state: 'checking', db: false, sent: 0, last: 0, error: '' };
+  A.cloud = { state: 'checking', db: false, sent: 0, last: 0, error: '', restored: 0, savedRev: 0, orders: 0 };
   const canApi = /^https?:$/.test(location.protocol);
+  const t0 = Date.now();
+  let gateOpen = !canApi;
+  // the hub election waits (max 7 s) for the first database check + restore
+  A.hubGate = () => gateOpen || Date.now() - t0 > 7000;
+  const openGate = () => { if (!gateOpen) { gateOpen = true; setTimeout(() => A.hub.tick(), 50); } };
+  const apiHeaders = (json) => {
+    const h = json ? { 'content-type': 'application/json' } : {};
+    if (A.settings.apiToken) h['x-argus-token'] = A.settings.apiToken;
+    return h;
+  };
+
+  async function restoreFromDb() {
+    try {
+      const r = await fetch(`/api/state?prefix=${encodeURIComponent(A.settings.prefix)}`, { cache: 'no-store', headers: apiHeaders(false) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      if (j.state && num(j.rev) > num(A.S.rev)) {
+        if (A.applyRemoteState(j.state)) { A.cloud.restored = Date.now(); A.cloud.savedRev = num(j.rev); }
+      } else if (j.state) A.cloud.savedRev = num(j.rev);
+    } catch (e) { A.cloud.error = 'restore: ' + e.message; }
+  }
+
+  let firstCheck = true;
   async function checkCloud() {
-    if (!canApi) { A.cloud.state = 'off'; return; }
+    if (!canApi) { A.cloud.state = 'off'; openGate(); return; }
     try {
       const r = await fetch('/api/health', { cache: 'no-store' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();
       A.cloud.db = !!j.db; A.cloud.state = j.db ? 'ok' : 'nodb'; A.cloud.error = j.error || '';
+      A.cloud.orders = num(j.orders);
+      if (j.db && firstCheck) await restoreFromDb();
     } catch (e) { A.cloud.state = 'off'; A.cloud.error = e.message; }
+    firstCheck = false;
+    openGate();
     A.emit('cloud');
   }
-  setTimeout(checkCloud, 1500);
+  setTimeout(checkCloud, 300);
   setInterval(checkCloud, 60000);
 
   const SYNC_KEY = () => `argus.cloud.last.${A.settings.prefix}`;
+  let syncing = false;
   async function syncCloud() {
-    if (!A.hub.isHub || A.cloud.state !== 'ok') return;
+    if (!A.hub.isHub || A.cloud.state !== 'ok' || syncing) return;
+    syncing = true;
     const since = num(localStorage.getItem(SYNC_KEY()), 0);
     const fresh = A.S.ledger.filter((e) => e.ts > since && e.eid).slice(0, 200).reverse();
     const S = A.S;
+    const sendState = num(S.rev) > num(A.cloud.savedRev);
     const body = {
       prefix: A.settings.prefix,
       events: fresh.map((e) => ({ eid: e.eid, ts: e.ts, type: e.type, item_id: e.itemId || null, name: e.name || null, qty: num(e.qty), after: e.after === undefined ? null : num(e.after), unit: e.unit || null, section: e.section || null, note: e.note || null, lots: e.lots || [] })),
       items: Object.values(S.items).map((i) => ({ id: i.id, sku: i.sku, name: i.name, industry: i.industry, category: i.category, method: i.method, unit: i.unit, stock: num(i.stock), min: num(i.min), max: num(i.max), location: i.location || null })),
       lots: S.lots.slice(0, 60).map((l) => ({ id: l.id, item_id: l.itemId, qty: l.qty, left: l.left, src: l.src, ref: l.ref, ts: l.ts, parents: l.parents })),
+      orders: (S.orders || []).slice(0, 60),
+      state: sendState ? S : undefined,
     };
+    const rev = num(S.rev);
     try {
-      const r = await fetch('/api/ingest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch('/api/ingest', { method: 'POST', headers: apiHeaders(true), body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
       if (fresh.length) localStorage.setItem(SYNC_KEY(), String(fresh[fresh.length - 1].ts));
+      if (sendState) A.cloud.savedRev = Math.max(num(A.cloud.savedRev), rev);
       A.cloud.sent += num(j.inserted); A.cloud.last = Date.now(); A.cloud.error = '';
     } catch (e) { A.cloud.error = e.message; }
+    syncing = false;
     A.emit('cloud');
   }
   setInterval(syncCloud, 10000);
+  // save within ~2 s of any change made by the hub (orders, receipts, stock edits...)
+  let syncTimer = null;
+  A.onChange((kind) => {
+    if (kind !== 'state' || !A.hub.isHub || A.cloud.state !== 'ok') return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(syncCloud, 1500);
+  });
+  A.cloudSyncNow = syncCloud;
   A.cloudHistory = async (params = {}) => {
     const qs = new URLSearchParams({ prefix: A.settings.prefix, ...params });
-    const r = await fetch(`/api/history?${qs}`);
+    const r = await fetch(`/api/history?${qs}`, { headers: apiHeaders(false) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
   };

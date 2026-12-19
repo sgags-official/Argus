@@ -178,7 +178,7 @@
       setText('rp2-po', d.orders.length); setText('rp2-po-f', `${A.openOrders().length} still open`);
       const c = A.cloud;
       setText('rp2-cloud', c.state === 'ok' ? 'Connected' : c.state === 'nodb' ? 'API only' : c.state === 'checking' ? '…' : 'Not set up');
-      setText('rp2-cloud-f', c.state === 'ok' ? `${c.sent} events stored in PostgreSQL` : c.state === 'nodb' ? 'set DATABASE_URL in Vercel' : 'reports use live data');
+      setText('rp2-cloud-f', c.state === 'ok' ? `saved ${c.last ? X.ago(c.last) : 'soon'} · ${c.sent} events this session` : c.state === 'nodb' ? 'set DATABASE_URL in Vercel' : 'reports use live data');
     },
   };
 });

@@ -41,6 +41,7 @@
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
@@ -672,7 +673,7 @@
         <div class="stat-row"><span>Board counts items</span><b>${A.dev.boardItems === false ? 'No (old firmware, web counts edges)' : A.dev.boardItems ? 'Yes' : '–'}</b></div>
         <div class="stat-row"><span>Events buffered on the board</span><b>${t.buffered !== undefined ? t.buffered : '–'}</b></div>
         <div class="stat-row"><span>Changes waiting to sync (this screen)</span><b>${A.pendingOps()}</b></div>
-        <div class="stat-row"><span>Cloud database</span><b>${A.cloud.state === 'ok' ? `Connected · ${A.cloud.sent} events stored` : A.cloud.state === 'nodb' ? 'API up, no DATABASE_URL' : 'Not set up (optional)'}</b></div>
+        <div class="stat-row"><span>Cloud database</span><b>${A.cloud.state === 'ok' ? `Connected · last save ${A.cloud.last ? ago(A.cloud.last) : 'pending'}${A.cloud.restored ? ' · restored on load' : ''}` : A.cloud.state === 'nodb' ? 'API up, no DATABASE_URL' : 'Not set up (optional)'}</b></div>
         <div class="stat-row"><span>Duplicate protection</span><b>seq + boot id on every board event</b></div>`);
       const raw = $('#dv-raw');
       if (raw) raw.textContent = A.rawLog.slice(0, 40).map((r) => `${time(r.ts)} ${r.dir === 'out' ? '→' : '←'} ${r.t}\n   ${r.text}`).join('\n');
@@ -1036,8 +1037,35 @@
   document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('.side') && !e.target.closest('#menu-btn')) document.body.classList.remove('nav-open'); });
   $('#admin-btn').innerHTML = icon('admin');
   const themeBtn = $('#theme-btn');
-  const paintTheme = () => { themeBtn.innerHTML = icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'); };
-  themeBtn.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('argus.theme', t); paintTheme(); };
+  const THEMES = [
+    { id: 'natural', name: 'Natural', note: 'Default · warm stone and forest green', sw: ['#f3f0e8', '#3b6a4e', '#a54d29'], ic: 'leaf' },
+    { id: 'light', name: 'Light', note: 'Cool white and teal', sw: ['#f3f5f8', '#0d9488', '#1d4ed8'], ic: 'sun' },
+    { id: 'dark', name: 'Dark', note: 'Night shift, low glare', sw: ['#0a0f14', '#2dd4bf', '#fbbf24'], ic: 'moon' },
+  ];
+  const themeMenu = document.createElement('div');
+  themeMenu.className = 'theme-menu'; themeMenu.hidden = true; themeMenu.setAttribute('role', 'menu');
+  themeMenu.innerHTML = THEMES.map((t) => `<button type="button" role="menuitemradio" data-t="${t.id}"><span class="sw" aria-hidden="true">${t.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span><span>${t.name}<small>${t.note}</small></span></button>`).join('');
+  const wrap = document.createElement('span'); wrap.className = 'theme-wrap';
+  themeBtn.parentNode.insertBefore(wrap, themeBtn); wrap.appendChild(themeBtn); wrap.appendChild(themeMenu);
+  const paintTheme = () => {
+    const cur = THEMES.find((t) => t.id === document.documentElement.dataset.theme) || THEMES[0];
+    themeBtn.innerHTML = icon(cur.ic);
+    themeBtn.setAttribute('aria-label', 'Theme: ' + cur.name + '. Change theme');
+    themeBtn.title = 'Theme: ' + cur.name;
+    themeMenu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.t === cur.id)));
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = cur.sw[cur.id === 'dark' ? 0 : 1];
+  };
+  themeBtn.setAttribute('aria-haspopup', 'menu');
+  themeBtn.onclick = (e) => { e.stopPropagation(); themeMenu.hidden = !themeMenu.hidden; themeBtn.setAttribute('aria-expanded', String(!themeMenu.hidden)); };
+  themeMenu.onclick = (e) => {
+    const b = e.target.closest('button[data-t]'); if (!b) return;
+    document.documentElement.dataset.theme = b.dataset.t;
+    try { localStorage.setItem('argus.theme', b.dataset.t); } catch (_) {}
+    themeMenu.hidden = true; paintTheme();
+    if (PAGES[current] && PAGES[current].update) PAGES[current].update.call(PAGES[current]);
+  };
+  document.addEventListener('click', (e) => { if (!e.target.closest('.theme-wrap')) themeMenu.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') themeMenu.hidden = true; });
   paintTheme();
   $('#bell').onclick = (e) => { e.stopPropagation(); const p = $('#bell-panel'); p.hidden = !p.hidden; updateChrome(); };
   document.addEventListener('click', (e) => { if (!e.target.closest('#bell-panel') && !e.target.closest('#bell')) $('#bell-panel').hidden = true; });

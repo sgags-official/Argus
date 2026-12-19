@@ -496,3 +496,92 @@ dialog::backdrop { background: rgb(5 10 15 / .55); backdrop-filter: blur(3px); }
 .check input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
 .check > span { display: grid; gap: 2px; }
 @media (max-width: 640px) { .oee-row, .trend-row { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   v4 · "Natural" theme (default). Warm stone surfaces, forest green,
+   clay and ochre accents, flat fills, no decorative gradients.
+   Light and Dark above are kept unchanged.
+   ===================================================================== */
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-500.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-600.woff2) format("woff2"); }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url(../fonts/fira-sans-700.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/fira-code-500.woff2) format("woff2"); }
+
+:root[data-theme="natural"] {
+  --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --bg: #f3f0e8;
+  --bg-2: #ebe6dc;
+  --surface: #fcfbf7;
+  --surface-2: #f6f3ec;
+  --side-bg: #efebe2;
+  --line: #e4ddd0;
+  --line-2: #d4cbba;
+  --ink: #24271f;
+  --ink-2: #4f5448;
+  --ink-3: #6e7266;
+  --accent: #3b6a4e;
+  --accent-2: #2e5540;
+  --accent-soft: #e0e9df;
+  --accent-ink: #ffffff;
+  --ok: #3f7537;      --ok-soft: #e3ecda;
+  --warn: #8a5a0e;    --warn-soft: #f4e8cf;
+  --bad: #a54d29;     --bad-soft: #f5e1d6;
+  --crit: #a3302a;    --crit-soft: #f4dcd7;
+  --info: #3a6282;    --info-soft: #dfe8ef;
+  --shadow: 0 1px 2px rgb(60 48 28 / .06);
+  --hero-ink: #24271f;
+  --art-1: #3b6a4e;
+  --art-2: #3a6282;
+  --art-3: #b7842f;
+  --art-line: #a39a88;
+  --art-fill: #fcfbf7;
+  --art-soft: #ddd5c5;
+  color-scheme: light;
+}
+:root[data-theme="natural"] body { font-size: 14px; letter-spacing: .003em; }
+:root[data-theme="natural"] .side { background: var(--side-bg); border-right-color: var(--line); }
+:root[data-theme="natural"] .logo-text b { letter-spacing: .28em; font-weight: 700; }
+:root[data-theme="natural"] .nav a { font-weight: 500; border-radius: 8px; }
+:root[data-theme="natural"] .nav a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+:root[data-theme="natural"] .nav a.active { background: var(--surface); color: var(--accent-2); box-shadow: inset 3px 0 0 var(--accent), 0 1px 2px rgb(60 48 28 / .06); }
+:root[data-theme="natural"] .topbar { background: var(--bg); backdrop-filter: none; }
+:root[data-theme="natural"] .pill, :root[data-theme="natural"] .icon-btn { background: var(--surface); }
+:root[data-theme="natural"] .hero { border-radius: 14px; height: 176px; box-shadow: none; }
+:root[data-theme="natural"] .hero::before { background: none; border-left: 4px solid var(--hero-tint, var(--accent)); }
+:root[data-theme="natural"] .hero h1 { font-weight: 600; letter-spacing: -.01em; font-size: 26px; }
+:root[data-theme="natural"] .hero-kicker { letter-spacing: .16em; font-weight: 600; }
+:root[data-theme="natural"] .hero-art svg { max-height: 176px; }
+:root[data-theme="natural"] .card { box-shadow: var(--shadow); }
+:root[data-theme="natural"] .card-h h2, :root[data-theme="natural"] .card-h h3 { font-weight: 600; }
+:root[data-theme="natural"] .btn { border-radius: 8px; font-weight: 500; }
+:root[data-theme="natural"] .btn:hover { filter: none; background: var(--accent-2); }
+:root[data-theme="natural"] .btn.sec:hover { background: var(--surface-2); }
+:root[data-theme="natural"] .btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+:root[data-theme="natural"] .btn.danger:hover { background: #8c2722; }
+:root[data-theme="natural"] .btn.warnb { color: #fff; }
+:root[data-theme="natural"] .btn.warnb:hover { background: #74490a; }
+:root[data-theme="natural"] input, :root[data-theme="natural"] select, :root[data-theme="natural"] textarea { border-radius: 8px; background: var(--surface); }
+:root[data-theme="natural"] .t th { letter-spacing: .05em; font-weight: 600; }
+:root[data-theme="natural"] .tag { font-weight: 600; }
+:root[data-theme="natural"] .tray-col .sheet { background: var(--accent); }
+:root[data-theme="natural"] .dot.ok, :root[data-theme="natural"] .dot.warn, :root[data-theme="natural"] .dot.bad { box-shadow: none; }
+
+/* theme picker */
+.theme-menu { position: absolute; right: 0; top: 44px; z-index: 40; min-width: 210px; padding: 6px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 12px 32px -12px rgb(0 0 0 / .25); }
+.theme-menu[hidden] { display: none; }
+.theme-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 13px var(--font); cursor: pointer; text-align: left; }
+.theme-menu button:hover { background: var(--surface-2); }
+.theme-menu button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent-2); }
+.theme-menu .sw { display: inline-flex; flex: none; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-2); }
+.theme-menu .sw i { width: 12px; height: 20px; display: block; }
+.theme-menu small { display: block; color: var(--ink-3); font-size: 11.5px; font-weight: 400; }
+.theme-wrap { position: relative; }
+
+/* keyboard focus, every theme */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, [role="button"], .nav a, summary { cursor: pointer; }

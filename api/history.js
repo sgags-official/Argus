@@ -1,9 +1,10 @@
 // GET /api/history?prefix=argus/team64&type=IN&item=PCB-FIN-ARG&from=2026-12-18&limit=200
 // Full transaction history from PostgreSQL (newest first).
-import { db, ensureSchema, send, PREFIX_RE } from './_db.js';
+import { db, ensureSchema, send, authOk, PREFIX_RE } from './_db.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
+  if (!authOk(req)) return send(res, 401, { error: 'bad token' });
   if (!db()) return send(res, 503, { error: 'DATABASE_URL not set' });
   const u = new URL(req.url, 'http://x');
   const prefix = u.searchParams.get('prefix') || '';
